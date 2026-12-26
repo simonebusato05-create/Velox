@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Velox — Diario Sprint</title>
+
+  <!-- PWA Meta Tags per Android / Mobile -->
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Velox Sprint" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090b'/%3E%3Cpath d='M58 14L26 54h22l-6 32 32-40H52l6-32z' fill='%23ccff00'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            volt: '#ccff00',
+            'volt-dim': '#a3cc00',
+            obsidian: '#09090b',
+            surface: '#121216',
+            card: '#18181d',
+            borderline: '#272730'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    /* Safe area spacing for modern Android/iOS gesture bars */
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .pt-safe {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .main-bottom-pad {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    /* Smooth scrollbar hiding for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Crisp tabular numerals for timers and times */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Touch-friendly minimum height */
+    button, input, select, textarea {
+      min-height: 48px;
+    }
+    .chip-btn {
+      min-height: 36px;
+    }
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen bg-obsidian text-zinc-100 selection:bg-volt selection:text-obsidian">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-borderline pt-safe">
+    <div class="max-w-lg mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-volt flex items-center justify-center shadow-[0_0_20px_rgba(204,255,0,0.2)]">
+          <svg class="w-5 h-5 text-obsidian" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-black tracking-tight leading-none text-white">VELOX <span class="text-volt">SPRINT</span></h1>
+          <p class="text-[11px] font-medium text-zinc-400 tracking-wide uppercase mt-0.5">Diario Velocista</p>
+        </div>
+      </div>
+
+      <button id="installHintBtn" type="button" class="chip-btn px-3 py-1.5 rounded-xl bg-card border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt/50 active:scale-95 transition flex items-center gap-1.5" aria-label="Come installare su Android">
+        <svg class="w-4 h-4 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+        </svg>
+        <span>App</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-lg mx-auto px-4 pt-4 main-bottom-pad space-y-5">
+
+    <!-- ================= TAB 1: LIVE (SESSIONE DAL VIVO) ================= -->
+    <section id="tab-live" class="tab-panel space-y-4">
+
+      <!-- Timer Recupero Card (Compatto e Sempre Accessibile) -->
+      <div class="bg-card border border-borderline rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <!-- SVG Progress Ring -->
+            <div class="relative w-16 h-16 shrink-0">
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" fill="none" stroke="#272730" stroke-width="5" />
+                <circle id="timerRing" cx="32" cy="32" r="27" fill="none" stroke="#ccff00" stroke-width="5"
+                        stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="0"
+                        class="transition-all duration-300 ease-linear" />
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span id="timerDisplay" class="font-mono text-sm font-bold text-white tabular-nums">03:00</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-volt">Timer Recupero</p>
+              <p id="timerStatusText" class="text-xs text-zinc-400 mt-0.5">Pronto per la prossima prova</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="timerToggleBtn" type="button" class="px-4 rounded-xl bg-volt text-obsidian font-extrabold text-sm active:scale-95 transition flex items-center justify-center">
+              Avvia
+            </button>
+            <button id="timerResetBtn" type="button" class="w-12 rounded-xl bg-surface border border-borderline text-zinc-300 active:scale-95 transition flex items-center justify-center" aria-label="Azzera timer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 1018.36 5.64L20 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-3 pt-3 border-t border-borderline/70">
+          <button type="button" data-preset="60" class="timer-preset chip-btn px-3 rounded-lg bg-surface border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt shrink-0">1m</button>
+          <button type="button" data-preset="120" class="timer-preset chip-btn px-3 rounded-lg bg-surface border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt shrink-0">2m</button>
+          <button type="button" data-preset="180" class="timer-preset chip-btn px-3 rounded-lg bg-volt/15 border border-volt text-xs font-bold text-volt shrink-0">3m</button>
+          <button type="button" data-preset="240" class="timer-preset chip-btn px-3 rounded-lg bg-surface border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt shrink-0">4m</button>
+          <button type="button" data-preset="300" class="timer-preset chip-btn px-3 rounded-lg bg-surface border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt shrink-0">5m</button>
+          <button type="button" data-preset="480" class="timer-preset chip-btn px-3 rounded-lg bg-surface border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt shrink-0">8m</button>
+          <button id="timerCustomBtn" type="button" class="chip-btn px-3 rounded-lg bg-surface border border-dashed border-zinc-600 text-xs font-semibold text-zinc-300 hover:border-volt shrink-0">+ Custom</button>
+        </div>
+
+        <!-- Custom Timer Inline Input -->
+        <div id="customTimerRow" class="hidden mt-2.5 flex items-center gap-2">
+          <input id="customTimerMin" type="number" min="0" max="60" placeholder="Min" class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm text-white focus:outline-none focus:border-volt" />
+          <input id="customTimerSec" type="number" min="0" max="59" placeholder="Sec" class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm text-white focus:outline-none focus:border-volt" />
+          <button id="applyCustomTimerBtn" type="button" class="px-4 rounded-xl bg-zinc-200 text-obsidian font-bold text-sm shrink-0">Imposta</button>
+        </div>
+      </div>
+
+      <!-- Dettagli Sessione Corrente -->
+      <div class="bg-card border border-borderline rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Nuova Sessione</h2>
+          <span id="liveVolumeBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-volt/15 text-volt">0m totali</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sessionNameInput" class="block text-xs font-semibold text-zinc-400 mb-1">Titolo Sessione</label>
+            <input id="sessionNameInput" type="text" placeholder="es. Accelerazione Blocchi" class="w-full rounded-xl bg-surface border border-borderline px-3.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-volt" />
+          </div>
+          <div>
+            <label for="sessionDateInput" class="block text-xs font-semibold text-zinc-400 mb-1">Data</label>
+            <input id="sessionDateInput" type="date" class="w-full rounded-xl bg-surface border border-borderline px-3.5 text-sm text-white focus:outline-none focus:border-volt" />
+          </div>
+        </div>
+
+        <div>
+          <label for="sessionNotesInput" class="block text-xs font-semibold text-zinc-400 mb-1">Note (meteo, vento, sensazioni)</label>
+          <textarea id="sessionNotesInput" rows="2" placeholder="es. Pista asciutta, leggero vento a favore..." class="w-full rounded-xl bg-surface border border-borderline p-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-volt resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Costruttore Blocchi -->
+      <div class="bg-card border border-borderline rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Aggiungi Blocco Allenamento</h3>
+        <div class="flex gap-2">
+          <select id="newBlockCategory" class="flex-1 rounded-xl bg-surface border border-borderline px-3 text-sm font-medium text-white focus:outline-none focus:border-volt">
+            <option value="Accelerazione">Accelerazione</option>
+            <option value="Partenza dai blocchi">Partenza dai blocchi</option>
+            <option value="Lanciati (Fly)">Lanciati (Fly)</option>
+            <option value="Velocità Resistente">Velocità Resistente</option>
+            <option value="Tempo">Tempo</option>
+            <option value="Salite">Salite</option>
+            <option value="Wickets">Wickets</option>
+            <option value="Pesi / Pliometria">Pesi / Pliometria</option>
+          </select>
+          <button id="addBlockBtn" type="button" class="px-5 rounded-xl bg-volt text-obsidian font-extrabold text-sm active:scale-95 transition shrink-0">
+            + Blocco
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista Blocchi Attivi -->
+      <div id="activeBlocksContainer" class="space-y-4">
+        <!-- Popolato dinamicamente da JS -->
+      </div>
+
+      <!-- Azioni Salvataggio Sessione -->
+      <div class="pt-2 flex gap-3">
+        <button id="clearDraftBtn" type="button" class="flex-1 rounded-2xl bg-card border border-borderline text-zinc-300 font-bold text-sm active:scale-95 transition">
+          Svuota Bozza
+        </button>
+        <button id="saveSessionBtn" type="button" class="flex-[2] rounded-2xl bg-volt text-obsidian font-black text-base shadow-[0_0_24px_rgba(204,255,0,0.25)] active:scale-95 transition">
+          Salva Sessione
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: STORICO ================= -->
+    <section id="tab-storico" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-white">Storico Sessioni</h2>
+          <p class="text-xs text-zinc-400">Tocca una sessione per vedere i parziali</p>
+        </div>
+        <span id="historyCountBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-card border border-borderline text-zinc-300">0 sessioni</span>
+      </div>
+
+      <div id="historyListContainer" class="space-y-3">
+        <!-- Popolato dinamicamente da JS -->
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: PB (PERSONAL BESTS) ================= -->
+    <section id="tab-pb" class="tab-panel hidden space-y-4">
+      <div>
+        <h2 class="text-lg font-black text-white">Record Personali (PB)</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Confronto rigoroso <strong>omogeneo</strong>: stessa distanza, stesso tipo di partenza e stesso cronometraggio.</p>
+      </div>
+
+      <!-- Filtro Metodo -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="pbFilterContainer">
+        <button type="button" data-pb-filter="Tutti" class="pb-filter-btn chip-btn px-3.5 rounded-xl bg-volt text-obsidian text-xs font-bold shrink-0">Tutti</button>
+        <button type="button" data-pb-filter="Elettronico/Fotocellule" class="pb-filter-btn chip-btn px-3.5 rounded-xl bg-card border border-borderline text-zinc-300 text-xs font-semibold shrink-0">Elettronico</button>
+        <button type="button" data-pb-filter="Freelap" class="pb-filter-btn chip-btn px-3.5 rounded-xl bg-card border border-borderline text-zinc-300 text-xs font-semibold shrink-0">Freelap</button>
+        <button type="button" data-pb-filter="Video" class="pb-filter-btn chip-btn px-3.5 rounded-xl bg-card border border-borderline text-zinc-300 text-xs font-semibold shrink-0">Video</button>
+        <button type="button" data-pb-filter="Manuale" class="pb-filter-btn chip-btn px-3.5 rounded-xl bg-card border border-borderline text-zinc-300 text-xs font-semibold shrink-0">Manuale</button>
+      </div>
+
+      <div id="pbListContainer" class="space-y-3">
+        <!-- Popolato dinamicamente da JS -->
+      </div>
+
+      <!-- Sezione PB Pesi / Pliometria -->
+      <div class="pt-4 border-t border-borderline space-y-3">
+        <div>
+          <h3 class="text-base font-black text-white">Record Pesi / Pliometria</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Miglior carico sollevato e 1RM stimato (formula Epley) per esercizio.</p>
+        </div>
+        <div id="pbStrengthListContainer" class="space-y-2.5">
+          <!-- Popolato dinamicamente da JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (Android Thumb-Friendly) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-obsidian/95 backdrop-blur-lg border-t border-borderline pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16 px-2">
+      <button type="button" data-tab="live" class="nav-btn flex flex-col items-center justify-center gap-1 text-volt transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+        </svg>
+        <span class="text-[11px] font-bold">Live</span>
+      </button>
+
+      <button type="button" data-tab="storico" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Storico</span>
+      </button>
+
+      <button type="button" data-tab="pb" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 01-5-5V5h5m10 7a5 5 0 005-5V5h-5M7 5h10v6a5 5 0 01-10 0V5z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">PB</span>
+      </button>
+
+      <button type="button" data-tab="analisi" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M8 16V10m4 6V6m4 10v-3"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Analisi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CUSTOM MODAL (Per Conferme & Guida Installazione Android) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-card border border-borderline rounded-2xl p-5 space-y-4 shadow-2xl">
+      <h3 id="modalTitle" class="text-base font-black text-white">Conferma</h3>
+      <p id="modalBody" class="text-sm text-zinc-300 leading-relaxed"></p>
+      <div class="flex gap-2.5 pt-1">
+        <button id="modalCancelBtn" type="button" class="flex-1 rounded-xl bg-surface border border-borderline text-zinc-300 font-bold text-sm">Annulla</button>
+        <button id="modalConfirmBtn" type="button" class="flex-1 rounded-xl bg-volt text-obsidian font-black text-sm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-zinc-900 border border-volt/60 text-white text-xs font-bold shadow-xl whitespace-nowrap">
+  </div>
+
+  <!-- APP LOGIC -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_SESSIONS = 'velox_sprint_sessions_v1';
+      const STORAGE_KEY_DRAFT = 'velox_sprint_draft_v1';
+
+      const START_TYPES = ['In piedi', 'Dai blocchi', 'Lanciato', 'In caduta'];
+      const TIMING_METHODS = ['Elettronico/Fotocellule', 'Freelap', 'Video', 'Manuale'];
+      const QUICK_DISTANCES = [20, 30, 40, 60, 100, 150, 200];
+      const STRENGTH_EXERCISES = [
+        'Power Clean',
+        'Hang Power Clean',
+        'Full Squat',
+        'Half Squat',
+        'Trapbar Deadlift',
+        'Hip Thrust',
+        'Nordic Curl',
+        'Weighted Pull-up',
+        'Drop Jump',
+        'Seated Box Jump',
+        'Bounding'
+      ];
+
+      function isStrengthCategory(category) {
+        return category === 'Pesi / Pliometria' || category === 'Forza / Palestra';
+      }
+
+      // Sessioni di esempio realistiche (mostrate al primo avvio)
+      function getSampleSessions() {
+        const today = new Date();
+        const d1 = new Date(today);
+        d1.setDate(today.getDate() - 2);
+        const d2 = new Date(today);
+        d2.setDate(today.getDate() - 5);
+
+        return [
+          {
+            id: 'sample-1',
+            name: 'Accelerazione dai Blocchi 30m/40m',
+            date: d1.toISOString().split('T')[0],
+            notes: 'Pista outdoor asciutta, vento +0.6 m/s. Ottima spinta sui primi 10m.',
+            blocks: [
+              {
+                id: 'b1',
+                category: 'Partenza dai blocchi',
+                reps: [
+                  { id: 'r1', distance: 30, time: 3.92, startType: 'Dai blocchi', timingMethod: 'Elettronico/Fotocellule' },
+                  { id: 'r2', distance: 30, time: 3.86, startType: 'Dai blocchi', timingMethod: 'Elettronico/Fotocellule' },
+                  { id: 'r3', distance: 30, time: 3.89, startType: 'Dai blocchi', timingMethod: 'Elettronico/Fotocellule' }
+                ]
+              },
+              {
+                id: 'b2',
+                category: 'Accelerazione',
+                reps: [
+                  { id: 'r4', distance: 40, time: 4.88, startType: 'In piedi', timingMethod: 'Freelap' },
+                  { id: 'r5', distance: 40, time: 4.81, startType: 'In piedi', timingMethod: 'Freelap' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'sample-2',
+            name: 'Lanciati (Fly) + Forza Esplosiva',
+            date: d2.toISOString().split('T')[0],
+            notes: 'Buon mantenimento della meccanica ad alta velocità. Recupero completo 6m.',
+            blocks: [
+              {
+                id: 'b3',
+                category: 'Lanciati (Fly)',
+                reps: [
+                  { id: 'r6', distance: 20, time: 2.08, startType: 'Lanciato', timingMethod: 'Elettronico/Fotocellule' },
+                  { id: 'r7', distance: 20, time: 2.04, startType: 'Lanciato', timingMethod: 'Elettronico/Fotocellule' },
+                  { id: 'r8', distance: 30, time: 3.09, startType: 'Lanciato', timingMethod: 'Freelap' }
+                ]
+              },
+              {
+                id: 'b4',
+                category: 'Pesi / Pliometria',
+                reps: [
+                  { id: 'r9', exercise: 'Power Clean', reps: 3, weight: 80, note: 'RPE 8' },
+                  { id: 'r10', exercise: 'Power Clean', reps: 3, weight: 85, note: 'Esplosivo' },
+                  { id: 'r11', exercise: 'Half Squat', reps: 4, weight: 140, note: 'Velocità alta' },
+                  { id: 'r12', exercise: 'Drop Jump', reps: 5, weight: 0, note: 'Box 45 cm' }
+                ]
+              }
+            ]
+          }
+        ];
+      }
+
+      // Stato globale dell'app
+      let sessions = loadSessions();
+      let draft = loadDraft();
+      let currentPbFilter = 'Tutti';
+
+      // Stato Timer Recupero
+      let timerTotalSec = 180;
+      let timerRemainingSec = 180;
+      let timerInterval = null;
+      let isTimerRunning = false;
+
+      // Utility ID univoci
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // Persistenza localStorage
+      function loadSessions() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          console.error('Errore caricamento sessioni', e);
+        }
+        const samples = getSampleSessions();
+        saveSessions(samples);
+        return samples;
+      }
+
+      function saveSessions(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(data));
+        } catch (e) {
+          showToast('Impossibile salvare nello storage locale');
+        }
+      }
+
+      function getEmptyDraft() {
+        return {
+          name: '',
+          date: new Date().toISOString().split('T')[0],
+          notes: '',
+          blocks: [
+            {
+              id: uid('blk'),
+              category: 'Accelerazione',
+              reps: []
+            }
+          ]
+        };
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_DRAFT);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.blocks)) return parsed;
+          }
+        } catch (e) {
+          console.error('Errore caricamento bozza', e);
+        }
+        return getEmptyDraft();
+      }
+
+      function persistDraft() {
+        try {
+          localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draft));
+        } catch (e) {
+          console.error('Errore salvataggio bozza', e);
+        }
+      }
+
+      // Toast helper
+      let toastTimeout = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden', 'toast-anim');
+        void toast.offsetWidth; // trigger reflow
+        toast.classList.add('toast-anim');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2600);
+      }
+
+      // Custom Modal helper (Mai alert/confirm)
+      function openModal({ title, body, confirmText = 'Conferma', showCancel = true, onConfirm }) {
+        const modal = document.getElementById('customModal');
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').textContent = body;
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+
+        confirmBtn.textContent = confirmText;
+        cancelBtn.style.display = showCancel ? 'block' : 'none';
+
+        const close = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+
+        confirmBtn.onclick = () => {
+          close();
+          if (typeof onConfirm === 'function') onConfirm();
+        };
+        cancelBtn.onclick = close;
+        modal.onclick = (e) => {
+          if (e.target === modal) close();
+        };
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      // Web Audio API Beep + Vibrazione Android
+      function playTimerDoneFeedback() {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([220, 100, 220, 100, 350]);
+          }
+        } catch (e) {}
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [880, 1174.66].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.18);
+            gain.gain.setValueAtTime(0.18, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.17);
+          });
+        } catch (e) {}
+      }
+
+      // Formatter helpers
+      function formatSecondsToMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function formatDateIT(isoDate) {
+        if (!isoDate) return '';
+        const [y, m, d] = isoDate.split('-');
+        if (!y || !m || !d) return isoDate;
+        return `${d}/${m}/${y}`;
+      }
+
+      function calcSessionVolume(session) {
+        let total = 0;
+        (session.blocks || []).forEach(b => {
+          if (isStrengthCategory(b.category)) return;
+          (b.reps || []).forEach(r => {
+            const dist = parseFloat(r.distance) || 0;
+            total += dist;
+          });
+        });
+        return total;
+      }
+
+      function calcBlockTonnage(block) {
+        let sets = 0;
+        let totalReps = 0;
+        let tonnage = 0;
+        (block.reps || []).forEach(r => {
+          sets += 1;
+          const rp = parseInt(r.reps, 10) || 0;
+          const kg = parseFloat(r.weight) || 0;
+          totalReps += rp;
+          tonnage += rp * kg;
+        });
+        return { sets, totalReps, tonnage: Math.round(tonnage) };
+      }
+
+      function calcSessionTonnage(session) {
+        let total = 0;
+        (session.blocks || []).forEach(b => {
+          if (isStrengthCategory(b.category)) {
+            total += calcBlockTonnage(b).tonnage;
+          }
+        });
+        return total;
+      }
+
+      function calcSpeed(distance, time) {
+        if (!distance || !time || time <= 0) return null;
+        const ms = distance / time;
+        const kmh = ms * 3.6;
+        return { ms: ms.toFixed(2), kmh: kmh.toFixed(1) };
+      }
+
+      function timingBadgeShort(method) {
+        if (method === 'Elettronico/Fotocellule') return 'Elettronico';
+        return method;
+      }
+
+      // ================= TIMER LOGIC =================
+      function updateTimerUI() {
+        document.getElementById('timerDisplay').textContent = formatSecondsToMMSS(timerRemainingSec);
+        const circumference = 2 * Math.PI * 27; // 169.65
+        const ratio = timerTotalSec > 0 ? timerRemainingSec / timerTotalSec : 0;
+        document.getElementById('timerRing').setAttribute('stroke-dashoffset', (circumference * (1 - ratio)).toFixed(2));
+        document.getElementById('timerToggleBtn').textContent = isTimerRunning ? 'Pausa' : 'Avvia';
+        document.getElementById('timerStatusText').textContent = isTimerRunning
+          ? 'Recupero in corso...'
+          : (timerRemainingSec === 0 ? 'Recupero terminato!' : 'Pronto per la prossima prova');
+      }
+
+      function setTimerPreset(seconds) {
+        stopTimer();
+        timerTotalSec = Math.max(5, seconds);
+        timerRemainingSec = timerTotalSec;
+        document.querySelectorAll('.timer-preset').forEach(btn => {
+          const isActive = Number(btn.dataset.preset) === seconds;
+          btn.className = isActive
+            ? 'timer-preset chip-btn px-3 rounded-lg bg-volt/15 border border-volt text-xs font-bold text-volt shrink-0'
+            : 'timer-preset chip-btn px-3 rounded-lg bg-surface border border-borderline text-xs font-semibold text-zinc-300 hover:border-volt shrink-0';
+        });
+        updateTimerUI();
+      }
+
+      function startTimer() {
+        if (timerRemainingSec <= 0) timerRemainingSec = timerTotalSec;
+        isTimerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          timerRemainingSec -= 1;
+          if (timerRemainingSec <= 0) {
+            timerRemainingSec = 0;
+            stopTimer();
+            playTimerDoneFeedback();
+            showToast('Recupero terminato! Pronto a partire.');
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+
+      function stopTimer() {
+        isTimerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        updateTimerUI();
+      }
+
+      // ================= NAVIGATION =================
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle('text-volt', active);
+          btn.classList.toggle('text-zinc-500', !active);
+          btn.querySelector('span').classList.toggle('font-bold', active);
+          btn.querySelector('span').classList.toggle('font-semibold', !active);
+        });
+
+        if (tabId === 'storico') renderHistory();
+        if (tabId === 'pb') renderPBs();
+        if (tabId === 'analisi') renderAnalysis();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ================= TAB 1: LIVE RENDER =================
+      function renderLiveDraft() {
+        document.getElementById('sessionNameInput').value = draft.name || '';
+        document.getElementById('sessionDateInput').value = draft.date || new Date().toISOString().split('T')[0];
+        document.getElementById('sessionNotesInput').value = draft.notes || '';
+        document.getElementById('liveVolumeBadge').textContent = `${calcSessionVolume(draft)}m totali`;
+
+        const container = document.getElementById('activeBlocksContainer');
+        if (!draft.blocks.length) {
+          container.innerHTML = `
+            <div class="bg-card/60 border border-dashed border-borderline rounded-2xl p-6 text-center">
+              <p class="text-sm font-semibold text-zinc-400">Nessun blocco aggiunto.</p>
+              <p class="text-xs text-zinc-500 mt-1">Seleziona una categoria qui sopra e tocca <strong>+ Blocco</strong>.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = draft.blocks.map((block, bIdx) => {
+          const isStrength = isStrengthCategory(block.category);
+
+          if (isStrength) {
+            const stats = calcBlockTonnage(block);
+            const lastSet = block.reps.length > 0 ? block.reps[block.reps.length - 1] : null;
+            const defaultEx = lastSet ? (lastSet.exercise || 'Power Clean') : 'Power Clean';
+            const defaultReps = lastSet && lastSet.reps ? lastSet.reps : 3;
+            const defaultKg = lastSet && lastSet.weight !== undefined ? lastSet.weight : 60;
+            const isPreset = STRENGTH_EXERCISES.includes(defaultEx);
+
+            const setsHtml = block.reps.map((set, sIdx) => {
+              const exName = set.exercise || 'Esercizio';
+              const rp = parseInt(set.reps, 10) || 0;
+              const kg = parseFloat(set.weight) || 0;
+              const loadLabel = kg > 0 ? `${kg} kg` : 'BW';
+              return `
+                <div class="flex items-center justify-between gap-2 bg-surface border border-borderline rounded-xl px-3 py-2.5">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 h-6 rounded-lg bg-card border border-borderline text-[11px] font-mono font-bold text-zinc-400 flex items-center justify-center shrink-0">${sIdx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-baseline gap-2">
+                        <span class="text-sm font-bold text-white truncate">${exName}</span>
+                        <span class="text-sm font-mono font-black text-volt tabular-nums">${rp} × ${loadLabel}</span>
+                      </div>
+                      ${set.note ? `<p class="text-[11px] text-zinc-400 mt-0.5 truncate">${set.note}</p>` : ''}
+                    </div>
+                  </div>
+                  <button type="button" data-del-rep="${block.id}|${set.id}" class="del-rep-btn w-10 h-10 rounded-lg text-zinc-500 hover:text-red-400 flex items-center justify-center shrink-0" style="min-height:40px" aria-label="Elimina serie">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div class="bg-card border border-borderline rounded-2xl p-4 space-y-3" data-block-id="${block.id}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                      <h4 class="text-sm font-black text-white truncate">${block.category}</h4>
+                    </div>
+                    <p class="text-[11px] font-mono text-zinc-400 mt-0.5">${stats.sets} serie · ${stats.totalReps} reps · <span class="text-volt font-bold">${stats.tonnage} kg</span></p>
+                  </div>
+                  <button type="button" data-del-block="${block.id}" class="del-block-btn chip-btn px-2.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-red-400 shrink-0">
+                    Rimuovi
+                  </button>
+                </div>
+
+                <!-- Lista Serie -->
+                <div class="space-y-2">${setsHtml}</div>
+
+                <!-- Form Aggiungi Serie Pesi / Pliometria -->
+                <form class="add-strength-form pt-2.5 border-t border-borderline/70 space-y-2.5" data-block-id="${block.id}">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Esercizio</label>
+                    <select name="exerciseSelect" class="ex-select w-full rounded-xl bg-surface border border-borderline px-3 text-sm font-semibold text-white focus:outline-none focus:border-volt">
+                      ${STRENGTH_EXERCISES.map(ex => `<option value="${ex}" ${isPreset && defaultEx === ex ? 'selected' : ''}>${ex}</option>`).join('')}
+                      <option value="__custom__" ${!isPreset ? 'selected' : ''}>+ Personalizzato...</option>
+                    </select>
+                  </div>
+
+                  <div class="custom-ex-wrap ${!isPreset ? '' : 'hidden'}">
+                    <input name="customExercise" type="text" value="${!isPreset ? defaultEx : ''}" placeholder="Nome esercizio personalizzato..." class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-volt" />
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ripetizioni (reps)</label>
+                      <input name="reps" type="number" min="1" step="1" value="${defaultReps}" required class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm font-mono font-bold text-white focus:outline-none focus:border-volt" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Carico (kg, 0 = BW)</label>
+                      <input name="weight" type="number" min="0" step="0.5" value="${defaultKg}" placeholder="es. 80" class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm font-mono font-bold text-volt placeholder-zinc-600 focus:outline-none focus:border-volt" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nota / RPE / Altezza box (opzionale)</label>
+                    <input name="note" type="text" placeholder="es. RPE 8, oppure box 45 cm" class="w-full rounded-xl bg-surface border border-borderline px-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-volt" />
+                  </div>
+
+                  <div class="flex gap-2">
+                    <button type="submit" class="flex-[2] rounded-xl bg-zinc-100 text-obsidian font-extrabold text-sm active:scale-95 transition">
+                      + Registra Serie
+                    </button>
+                    ${lastSet ? `<button type="button" data-dup-block="${block.id}" class="dup-set-btn flex-1 rounded-xl bg-volt/15 border border-volt text-volt font-bold text-xs active:scale-95 transition">+ Serie</button>` : ''}
+                  </div>
+                </form>
+              </div>
+            `;
+          }
+
+          const repsHtml = block.reps.map((rep, rIdx) => {
+            const sp = calcSpeed(rep.distance, rep.time);
+            return `
+              <div class="flex items-center justify-between gap-2 bg-surface border border-borderline rounded-xl px-3 py-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-card border border-borderline text-[11px] font-mono font-bold text-zinc-400 flex items-center justify-center shrink-0">${rIdx + 1}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-baseline gap-2">
+                      <span class="text-sm font-mono font-bold text-white">${rep.distance > 0 ? rep.distance + 'm' : 'Forza'}</span>
+                      ${rep.time > 0 ? `<span class="text-base font-mono font-black text-volt tabular-nums">${Number(rep.time).toFixed(2)}s</span>` : ''}
+                      ${sp ? `<span class="text-[11px] font-mono text-zinc-400">${sp.ms} m/s</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-0.5">
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-card text-zinc-300 border border-borderline">${rep.startType}</span>
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-card text-zinc-400 border border-borderline">${timingBadgeShort(rep.timingMethod)}</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" data-del-rep="${block.id}|${rep.id}" class="del-rep-btn w-10 h-10 rounded-lg text-zinc-500 hover:text-red-400 flex items-center justify-center shrink-0" style="min-height:40px" aria-label="Elimina ripetizione">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-card border border-borderline rounded-2xl p-4 space-y-3" data-block-id="${block.id}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-volt"></span>
+                  <h4 class="text-sm font-black text-white">${block.category}</h4>
+                  <span class="text-[11px] font-mono text-zinc-400">(${block.reps.length})</span>
+                </div>
+                <button type="button" data-del-block="${block.id}" class="del-block-btn chip-btn px-2.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-red-400">
+                  Rimuovi
+                </button>
+              </div>
+
+              <!-- Lista Ripetizioni -->
+              <div class="space-y-2">${repsHtml}</div>
+
+              <!-- Form Aggiungi Ripetizione -->
+              <form class="add-rep-form pt-2.5 border-t border-borderline/70 space-y-2.5" data-block-id="${block.id}">
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                  ${QUICK_DISTANCES.map(d => `<button type="button" data-qdist="${d}" class="qdist-btn chip-btn px-2.5 rounded-lg bg-surface border border-borderline text-[11px] font-mono font-bold text-zinc-300 shrink-0">${d}m</button>`).join('')}
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Distanza (m)</label>
+                    <input name="distance" type="number" min="0" step="1" value="30" required class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm font-mono font-bold text-white focus:outline-none focus:border-volt" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Tempo (sec)</label>
+                    <input name="time" type="number" min="0" step="0.01" placeholder="es. 3.81" class="w-full rounded-xl bg-surface border border-borderline px-3 text-sm font-mono font-bold text-volt placeholder-zinc-600 focus:outline-none focus:border-volt" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Partenza</label>
+                    <select name="startType" class="w-full rounded-xl bg-surface border border-borderline px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-volt">
+                      ${START_TYPES.map(st => `<option value="${st}">${st}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Cronometraggio</label>
+                    <select name="timingMethod" class="w-full rounded-xl bg-surface border border-borderline px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-volt">
+                      ${TIMING_METHODS.map(tm => `<option value="${tm}">${timingBadgeShort(tm)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-zinc-100 text-obsidian font-extrabold text-sm active:scale-95 transition">
+                  + Registra Prova
+                </button>
+              </form>
+            </div>
+          `;
+        }).join('');
+
+        // Bind eventi dinamici
+        container.querySelectorAll('.del-block-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.dataset.delBlock;
+            draft.blocks = draft.blocks.filter(b => b.id !== bid);
+            persistDraft();
+            renderLiveDraft();
+          });
+        });
+
+        container.querySelectorAll('.del-rep-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [bid, rid] = btn.dataset.delRep.split('|');
+            const blk = draft.blocks.find(b => b.id === bid);
+            if (blk) {
+              blk.reps = blk.reps.filter(r => r.id !== rid);
+              persistDraft();
+              renderLiveDraft();
+            }
+          });
+        });
+
+        container.querySelectorAll('.qdist-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const form = btn.closest('form');
+            form.querySelector('input[name="distance"]').value = btn.dataset.qdist;
+          });
+        });
+
+        container.querySelectorAll('.add-rep-form').forEach(form => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const bid = form.dataset.blockId;
+            const blk = draft.blocks.find(b => b.id === bid);
+            if (!blk) return;
+
+            const distance = parseFloat(form.querySelector('input[name="distance"]').value) || 0;
+            const timeRaw = form.querySelector('input[name="time"]').value;
+            const time = timeRaw === '' ? 0 : parseFloat(timeRaw);
+            const startType = form.querySelector('select[name="startType"]').value;
+            const timingMethod = form.querySelector('select[name="timingMethod"]').value;
+
+            blk.reps.push({
+              id: uid('rep'),
+              distance,
+              time: isNaN(time) ? 0 : time,
+              startType,
+              timingMethod
+            });
+
+            persistDraft();
+            renderLiveDraft();
+            showToast('Prova aggiunta al blocco');
+          });
+        });
+
+        // Bind eventi dinamici Pesi / Pliometria
+        container.querySelectorAll('.ex-select').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const wrap = sel.closest('form').querySelector('.custom-ex-wrap');
+            if (sel.value === '__custom__') {
+              wrap.classList.remove('hidden');
+              wrap.querySelector('input').focus();
+            } else {
+              wrap.classList.add('hidden');
+            }
+          });
+        });
+
+        container.querySelectorAll('.add-strength-form').forEach(form => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const bid = form.dataset.blockId;
+            const blk = draft.blocks.find(b => b.id === bid);
+            if (!blk) return;
+
+            const selVal = form.querySelector('select[name="exerciseSelect"]').value;
+            const customVal = (form.querySelector('input[name="customExercise"]').value || '').trim();
+            const exercise = selVal === '__custom__' ? (customVal || 'Esercizio Custom') : selVal;
+            const reps = parseInt(form.querySelector('input[name="reps"]').value, 10) || 1;
+            const weightRaw = form.querySelector('input[name="weight"]').value;
+            const weight = weightRaw === '' ? 0 : (parseFloat(weightRaw) || 0);
+            const note = (form.querySelector('input[name="note"]').value || '').trim();
+
+            blk.reps.push({
+              id: uid('set'),
+              exercise,
+              reps,
+              weight,
+              note
+            });
+
+            persistDraft();
+            renderLiveDraft();
+            showToast(`Serie "${exercise}" registrata`);
+          });
+        });
+
+        container.querySelectorAll('.dup-set-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.dataset.dupBlock;
+            const blk = draft.blocks.find(b => b.id === bid);
+            if (!blk || !blk.reps.length) return;
+            const last = blk.reps[blk.reps.length - 1];
+            blk.reps.push({
+              id: uid('set'),
+              exercise: last.exercise || 'Esercizio',
+              reps: last.reps || 1,
+              weight: last.weight || 0,
+              note: last.note || ''
+            });
+            persistDraft();
+            renderLiveDraft();
+            showToast('+1 serie duplicata');
+          });
+        });
+      }
+
+      // ================= TAB 2: STORICO RENDER =================
+      function renderHistory() {
+        const container = document.getElementById('historyListContainer');
+        const sorted = [...sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        document.getElementById('historyCountBadge').textContent = `${sorted.length} ${sorted.length === 1 ? 'sessione' : 'sessioni'}`;
+
+        if (!sorted.length) {
+          container.innerHTML = `
+            <div class="bg-card border border-dashed border-borderline rounded-2xl p-8 text-center">
+              <p class="text-sm font-bold text-zinc-300">Nessuna sessione salvata</p>
+              <p class="text-xs text-zinc-500 mt-1">Vai nella scheda <strong>Live</strong> per registrare il tuo allenamento.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = sorted.map(s => {
+          const vol = calcSessionVolume(s);
+          const tonnage = calcSessionTonnage(s);
+          let bestRep = null;
+          (s.blocks || []).forEach(b => {
+            if (isStrengthCategory(b.category)) return;
+            (b.reps || []).forEach(r => {
+              if (r.time > 0 && r.distance > 0) {
+                const spd = r.distance / r.time;
+                if (!bestRep || spd > bestRep.spd) {
+                  bestRep = { ...r, spd };
+                }
+              }
+            });
+          });
+
+          const detailsHtml = (s.blocks || []).map(b => {
+            if (isStrengthCategory(b.category)) {
+              const st = calcBlockTonnage(b);
+              return `
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold text-amber-400 uppercase tracking-wider">${b.category}</p>
+                    <span class="text-[10px] font-mono text-zinc-400">${st.sets}s · ${st.totalReps}r · ${st.tonnage} kg</span>
+                  </div>
+                  ${(b.reps || []).map((r, idx) => {
+                    const exName = r.exercise || (r.distance > 0 ? r.distance + 'm' : 'Esercizio');
+                    const kg = parseFloat(r.weight) || 0;
+                    const loadLabel = kg > 0 ? `${kg} kg` : 'BW';
+                    const hasStrength = r.exercise !== undefined || r.reps !== undefined;
+                    return `
+                      <div class="flex items-center justify-between text-xs bg-surface px-3 py-2 rounded-lg border border-borderline/70">
+                        <div class="min-w-0">
+                          <span class="font-mono text-zinc-500 mr-2">#${idx + 1}</span>
+                          <span class="font-bold text-white">${exName}</span>
+                          ${r.note ? `<span class="text-zinc-500 ml-2">${r.note}</span>` : ''}
+                        </div>
+                        <div class="font-mono text-right shrink-0">
+                          ${hasStrength ? `<span class="font-bold text-volt">${r.reps || 0} × ${loadLabel}</span>` : '<span class="text-zinc-500">—</span>'}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }
+
+            return `
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold text-volt uppercase tracking-wider">${b.category}</p>
+              ${(b.reps || []).map((r, idx) => {
+                const sp = calcSpeed(r.distance, r.time);
+                return `
+                  <div class="flex items-center justify-between text-xs bg-surface px-3 py-2 rounded-lg border border-borderline/70">
+                    <div>
+                      <span class="font-mono text-zinc-500 mr-2">#${idx + 1}</span>
+                      <span class="font-mono font-bold text-white">${r.distance > 0 ? r.distance + 'm' : 'Forza'}</span>
+                      <span class="text-zinc-500 ml-2">${r.startType} · ${timingBadgeShort(r.timingMethod)}</span>
+                    </div>
+                    <div class="font-mono text-right">
+                      ${r.time > 0 ? `<span class="font-bold text-volt">${Number(r.time).toFixed(2)}s</span>` : '<span class="text-zinc-500">—</span>'}
+                      ${sp ? `<span class="text-[10px] text-zinc-400 ml-1.5">${sp.ms} m/s</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          }).join('');
+
+          return `
+            <div class="bg-card border border-borderline rounded-2xl overflow-hidden">
+              <button type="button" class="hist-toggle w-full p-4 text-left flex items-start justify-between gap-3 active:bg-surface/60 transition" data-id="${s.id}">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-mono font-semibold text-zinc-400">${formatDateIT(s.date)}</p>
+                  <h3 class="text-sm font-black text-white truncate mt-0.5">${s.name || 'Sessione Sprint'}</h3>
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-volt/15 text-volt">${vol}m</span>
+                    ${tonnage > 0 ? `<span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">${tonnage} kg</span>` : ''}
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-surface border border-borderline text-zinc-300">${(s.blocks || []).length} blocchi</span>
+                    ${bestRep ? `<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-surface border border-borderline text-zinc-200">Best: ${bestRep.distance}m in ${Number(bestRep.time).toFixed(2)}s</span>` : ''}
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-zinc-500 shrink-0 mt-1 transition-transform hist-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                </svg>
+              </button>
+
+              <div class="hist-body hidden px-4 pb-4 pt-1 border-t border-borderline/70 space-y-3">
+                ${s.notes ? `<p class="text-xs text-zinc-300 bg-surface/70 rounded-xl p-3 border border-borderline/50 italic">"${s.notes}"</p>` : ''}
+                ${detailsHtml}
+                <div class="pt-2 flex justify-end">
+                  <button type="button" data-del-session="${s.id}" class="del-session-btn chip-btn px-3 rounded-lg bg-red-950/40 border border-red-900/60 text-xs font-bold text-red-400">
+                    Elimina Sessione
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.hist-toggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const body = btn.nextElementSibling;
+            const chev = btn.querySelector('.hist-chevron');
+            const isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !isHidden);
+            chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+          });
+        });
+
+        container.querySelectorAll('.del-session-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delSession;
+            openModal({
+              title: 'Elimina sessione?',
+              body: 'Questa azione rimuoverà definitivamente la sessione dallo storico e aggiornerà i tuoi PB.',
+              confirmText: 'Elimina',
+              onConfirm: () => {
+                sessions = sessions.filter(s => s.id !== id);
+                saveSessions(sessions);
+                renderHistory();
+                showToast('Sessione eliminata');
+              }
+            });
+          });
+        });
+      }
+
+      // ================= TAB 3: PB (LIKE-WITH-LIKE) =================
+      function computeLikeWithLikePBs() {
+        const map = new Map();
+        sessions.forEach(session => {
+          (session.blocks || []).forEach(block => {
+            if (isStrengthCategory(block.category)) return;
+            (block.reps || []).forEach(rep => {
+              const dist = parseFloat(rep.distance) || 0;
+              const time = parseFloat(rep.time) || 0;
+              if (dist <= 0 || time <= 0) return;
+
+              const key = `${dist}|${rep.startType}|${rep.timingMethod}`;
+              const existing = map.get(key);
+              if (!existing || time < existing.time) {
+                map.set(key, {
+                  distance: dist,
+                  time,
+                  startType: rep.startType,
+                  timingMethod: rep.timingMethod,
+                  date: session.date,
+                  sessionName: session.name || 'Sessione Sprint'
+                });
+              }
+            });
+          });
+        });
+
+        return Array.from(map.values()).sort((a, b) => {
+          if (a.distance !== b.distance) return a.distance - b.distance;
+          if (a.timingMethod !== b.timingMethod) return a.timingMethod.localeCompare(b.timingMethod);
+          return a.startType.localeCompare(b.startType);
+        });
+      }
+
+      function computeStrengthPBs() {
+        const map = new Map();
+        sessions.forEach(session => {
+          (session.blocks || []).forEach(block => {
+            if (!isStrengthCategory(block.category)) return;
+            (block.reps || []).forEach(set => {
+              const ex = (set.exercise || '').trim();
+              const rp = parseInt(set.reps, 10) || 0;
+              const kg = parseFloat(set.weight) || 0;
+              if (!ex || kg <= 0 || rp <= 0) return;
+
+              // Stima 1RM con formula di Epley
+              const est1RM = rp === 1 ? kg : kg * (1 + rp / 30);
+              const existing = map.get(ex);
+              if (!existing || est1RM > existing.est1RM || (est1RM === existing.est1RM && kg > existing.maxWeight)) {
+                map.set(ex, {
+                  exercise: ex,
+                  maxWeight: kg,
+                  repsAtMax: rp,
+                  est1RM: Math.round(est1RM * 10) / 10,
+                  date: session.date,
+                  sessionName: session.name || 'Sessione'
+                });
+              }
+            });
+          });
+        });
+        return Array.from(map.values()).sort((a, b) => a.exercise.localeCompare(b.exercise));
+      }
+
+      function renderPBs() {
+        const allPBs = computeLikeWithLikePBs();
+        const filtered = currentPbFilter === 'Tutti'
+          ? allPBs
+          : allPBs.filter(pb => pb.timingMethod === currentPbFilter);
+
+        const container = document.getElementById('pbListContainer');
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="bg-card border border-dashed border-borderline rounded-2xl p-8 text-center">
+              <p class="text-sm font-bold text-zinc-300">Nessun PB trovato</p>
+              <p class="text-xs text-zinc-500 mt-1">Registra prove con distanza e tempo per calcolare automaticamente i record.</p>
+            </div>`;
+        } else {
+          container.innerHTML = filtered.map(pb => {
+            const sp = calcSpeed(pb.distance, pb.time);
+            return `
+              <div class="bg-card border border-borderline rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-lg font-mono font-black text-white">${pb.distance}m</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-volt/15 text-volt">PB</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-1.5">
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-surface border border-borderline text-zinc-200">${pb.startType}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-surface border border-borderline text-zinc-400">${timingBadgeShort(pb.timingMethod)}</span>
+                  </div>
+                  <p class="text-[11px] text-zinc-500 mt-1.5 truncate">${formatDateIT(pb.date)} · ${pb.sessionName}</p>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <p class="text-2xl font-mono font-black text-volt tabular-nums leading-none">${Number(pb.time).toFixed(2)}<span class="text-xs text-zinc-400 ml-0.5">s</span></p>
+                  ${sp ? `<p class="text-[11px] font-mono text-zinc-400 mt-1">${sp.ms} m/s · ${sp.kmh} km/h</p>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Render Strength PBs
+        const strengthContainer = document.getElementById('pbStrengthListContainer');
+        const strengthPBs = computeStrengthPBs();
+        if (!strengthPBs.length) {
+          strengthContainer.innerHTML = `
+            <div class="bg-card border border-dashed border-borderline rounded-2xl p-6 text-center">
+              <p class="text-sm font-bold text-zinc-300">Nessun PB Pesi registrato</p>
+              <p class="text-xs text-zinc-500 mt-1">Aggiungi serie con carico (&gt; 0 kg) in un blocco <strong>Pesi / Pliometria</strong>.</p>
+            </div>`;
+        } else {
+          strengthContainer.innerHTML = strengthPBs.map(pb => `
+            <div class="bg-card border border-borderline rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-black text-white truncate">${pb.exercise}</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 shrink-0">Forza</span>
+                </div>
+                <p class="text-xs text-zinc-300 mt-1 font-mono">${pb.repsAtMax} reps @ ${pb.maxWeight} kg</p>
+                <p class="text-[11px] text-zinc-500 mt-1 truncate">${formatDateIT(pb.date)} · ${pb.sessionName}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">1RM stimato</p>
+                <p class="text-2xl font-mono font-black text-volt tabular-nums leading-none mt-0.5">${pb.est1RM}<span class="text-xs text-zinc-400 ml-0.5">kg</span></p>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // ================= TAB 4: ANALISI RENDER =================
+      function renderAnalysis() {
+        const totalSessions = sessions.length;
+        let totalVol = 0;
+        let totalReps = 0;
+        const catCounts = {};
+
+        sessions.forEach(s => {
+          totalVol += calcSessionVolume(s);
+          (s.blocks || []).forEach(b => {
+            catCounts[b.category] = (catCounts[b.category] || 0) + 1;
+            totalReps += (b.reps || []).length;
+          });
+        });
+
+        const totalPBs = computeLikeWithLikePBs().length;
+
+        document.getElementById('statTotalVolume').textContent = `${totalVol}m`;
+        document.getElementById('statTotalSessions').textContent = totalSessions;
+        document.getElementById('statTotalReps').textContent = totalReps;
+        document.getElementById('statTotalPBs').textContent = totalPBs;
+
+        // SVG Bar Chart (ultime 7 sessioni cronologiche)
+        const chartContainer = document.getElementById('volumeChartContainer');
+        const recent = [...sessions]
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+          .slice(-7);
+
+        if (!recent.length) {
+          chartContainer.innerHTML = `<p class="text-xs text-zinc-500 self-center">Nessun dato disponibile</p>`;
+        } else {
+          const maxVol = Math.max(...recent.map(s => calcSessionVolume(s)), 100);
+          const svgW = 360;
+          const svgH = 160;
+          const barW = Math.min(34, Math.floor((svgW - 30) / recent.length) - 10);
+          const gap = (svgW - recent.length * barW) / (recent.length + 1);
+
+          const bars = recent.map((s, i) => {
+            const vol = calcSessionVolume(s);
+            const h = Math.max(6, Math.round((vol / maxVol) * 110));
+            const x = gap + i * (barW + gap);
+            const y = 128 - h;
+            const labelDate = s.date ? `${s.date.slice(8, 10)}/${s.date.slice(5, 7)}` : '';
+            return `
+              <g>
+                <rect x="${x.toFixed(1)}" y="${y}" width="${barW}" height="${h}" rx="6" fill="#ccff00" fill-opacity="0.9"></rect>
+                <text x="${(x + barW / 2).toFixed(1)}" y="${y - 6}" text-anchor="middle" fill="#f4f4f5" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">${vol}</text>
+                <text x="${(x + barW / 2).toFixed(1)}" y="148" text-anchor="middle" fill="#a1a1aa" font-size="10" font-family="Inter, sans-serif">${labelDate}</text>
+              </g>
+            `;
+          }).join('');
+
+          chartContainer.innerHTML = `
+            <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-full overflow-visible">
+              <line x1="0" y1="128" x2="${svgW}" y2="128" stroke="#272730" stroke-width="1"/>
+              ${bars}
+            </svg>`;
+        }
+
+        // Breakdown Categorie
+        const breakdownEl = document.getElementById('categoryBreakdownContainer');
+        const entries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+        const maxCount = entries.length ? entries[0][1] : 1;
+
+        if (!entries.length) {
+          breakdownEl.innerHTML = `<p class="text-xs text-zinc-500">Nessun blocco registrato.</p>`;
+        } else {
+          breakdownEl.innerHTML = entries.map(([cat, count]) => {
+            const pct = Math.round((count / maxCount) * 100);
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-semibold text-zinc-200">${cat}</span>
+                  <span class="font-mono font-bold text-volt">${count}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                  <div class="h-full rounded-full bg-volt" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // ================= INITIALIZATION & EVENTS =================
+      document.addEventListener('DOMContentLoaded', () => {
+        // Bottom Nav
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Install Hint Modal
+        document.getElementById('installHintBtn').addEventListener('click', () => {
+          openModal({
+            title: 'Installa su Android',
+            body: 'Per usare Velox come app nativa sul tuo smartphone: apri questa pagina in Chrome, tocca il menu con i 3 puntini in alto a destra e seleziona "Aggiungi a schermata Home" o "Installa app".',
+            confirmText: 'Ho capito',
+            showCancel: false
+          });
+        });
+
+        // Timer controls
+        document.getElementById('timerToggleBtn').addEventListener('click', () => {
+          if (isTimerRunning) stopTimer();
+          else startTimer();
+        });
+        document.getElementById('timerResetBtn').addEventListener('click', () => {
+          stopTimer();
+          timerRemainingSec = timerTotalSec;
+          updateTimerUI();
+        });
+        document.querySelectorAll('.timer-preset').forEach(btn => {
+          btn.addEventListener('click', () => setTimerPreset(Number(btn.dataset.preset)));
+        });
+        document.getElementById('timerCustomBtn').addEventListener('click', () => {
+          document.getElementById('customTimerRow').classList.toggle('hidden');
+        });
+        document.getElementById('applyCustomTimerBtn').addEventListener('click', () => {
+          const min = parseInt(document.getElementById('customTimerMin').value, 10) || 0;
+          const sec = parseInt(document.getElementById('customTimerSec').value, 10) || 0;
+          const total = min * 60 + sec;
+          if (total >= 5) {
+            setTimerPreset(total);
+            document.getElementById('customTimerRow').classList.add('hidden');
+            showToast(`Timer impostato a ${formatSecondsToMMSS(total)}`);
+          } else {
+            showToast('Inserisci almeno 5 secondi');
+          }
+        });
+
+        // Live session fields
+        document.getElementById('sessionNameInput').addEventListener('input', (e) => {
+          draft.name = e.target.value;
+          persistDraft();
+        });
+        document.getElementById('sessionDateInput').addEventListener('change', (e) => {
+          draft.date = e.target.value;
+          persistDraft();
+        });
+        document.getElementById('sessionNotesInput').addEventListener('input', (e) => {
+          draft.notes = e.target.value;
+          persistDraft();
+        });
+
+        // Add block
+        document.getElementById('addBlockBtn').addEventListener('click', () => {
+          const category = document.getElementById('newBlockCategory').value;
+          draft.blocks.push({ id: uid('blk'), category, reps: [] });
+          persistDraft();
+          renderLiveDraft();
+          showToast(`Blocco "${category}" aggiunto`);
+        });
+
+        // Clear draft
+        document.getElementById('clearDraftBtn').addEventListener('click', () => {
+          openModal({
+            title: 'Svuotare la bozza?',
+            body: 'Tutti i blocchi e le prove non salvate nella sessione corrente verranno rimossi.',
+            confirmText: 'Svuota',
+            onConfirm: () => {
+              draft = getEmptyDraft();
+              persistDraft();
+              renderLiveDraft();
+              showToast('Bozza azzerata');
+            }
+          });
+        });
+
+        // Save session
+        document.getElementById('saveSessionBtn').addEventListener('click', () => {
+          const hasReps = draft.blocks.some(b => b.reps && b.reps.length > 0);
+          if (!hasReps) {
+            showToast('Aggiungi almeno una prova prima di salvare');
+            return;
+          }
+          const newSession = {
+            id: uid('ses'),
+            name: (draft.name || '').trim() || 'Sessione Sprint',
+            date: draft.date || new Date().toISOString().split('T')[0],
+            notes: (draft.notes || '').trim(),
+            blocks: draft.blocks.filter(b => b.reps.length > 0)
+          };
+          sessions.unshift(newSession);
+          saveSessions(sessions);
+
+          draft = getEmptyDraft();
+          persistDraft();
+          renderLiveDraft();
+          showToast('Sessione salvata nello storico!');
+          switchTab('storico');
+        });
+
+        // PB Filters
+        document.querySelectorAll('.pb-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentPbFilter = btn.dataset.pbFilter;
+            document.querySelectorAll('.pb-filter-btn').forEach(b => {
+              const active = b.dataset.pbFilter === currentPbFilter;
+              b.className = active
+                ? 'pb-filter-btn chip-btn px-3.5 rounded-xl bg-volt text-obsidian text-xs font-bold shrink-0'
+                : 'pb-filter-btn chip-btn px-3.5 rounded-xl bg-card border border-borderline text-zinc-300 text-xs font-semibold shrink-0';
+            });
+            renderPBs();
+          });
+        });
+
+        // Export JSON
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `velox-sprint-backup-${new Date().toISOString().split('T')[0]}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON esportato');
+        });
+
+        // Import JSON
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              if (Array.isArray(imported)) {
+                sessions = imported;
+                saveSessions(sessions);
+                renderAnalysis();
+                showToast(`Importate ${sessions.length} sessioni`);
+              } else {
+                showToast('Formato JSON non valido');
+              }
+            } catch (err) {
+              showToast('Errore lettura file JSON');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Reset All Data
+        document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+          openModal({
+            title: 'Ripristinare i dati predefiniti?',
+            body: 'Verranno ricaricate le 2 sessioni di esempio e tutte le sessioni personali salvate verranno sovrascritte.',
+            confirmText: 'Ripristina',
+            onConfirm: () => {
+              sessions = getSampleSessions();
+              saveSessions(sessions);
+              draft = getEmptyDraft();
+              persistDraft();
+              renderAnalysis();
+              showToast('Dati predefiniti ripristinati');
+            }
+          });
+        });
+
+        // Initial render
+        updateTimerUI();
+        renderLiveDraft();
+      });
+    })();
+  </script>
+</body>
+</html>
